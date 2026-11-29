@@ -5,3 +5,6 @@ __pycache__/
 *.log
 *:Zone.Identifier
 node_modules/
+
+# Built by bench build on each server; its hashes change with every build.
+ms_style/public/dist/
