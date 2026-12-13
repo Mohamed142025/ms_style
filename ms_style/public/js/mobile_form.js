@@ -352,6 +352,8 @@ function flushDraw() {
   const rows = [...rowQueue];
   rowQueue.clear();
   rows.forEach((row) => !gridQueue.has(row.grid) && renderRow(row.grid, row));
+  // A deleted row closes without toggle_view; its table's redraw lands here.
+  syncOpenRows();
 }
 
 function afterToggle(row) {
@@ -398,6 +400,16 @@ function patchGrid(grid) {
       }
       return out;
     };
+    // Frappe also closes a row straight through hide_form, without toggle_view: deleting
+    // it (GridRow.remove, the bulk delete) and frappe.ui.form.close_grid_form. The
+    // overlay and the table's open state follow those too, or the overlay stayed on
+    // and the page took no taps.
+    const hideForm = GridRow.hide_form;
+    GridRow.hide_form = function (...args) {
+      const out = hideForm.apply(this, args);
+      if (isPhone()) window.requestAnimationFrame(syncOpenRows);
+      return out;
+    };
     const renderColumns = GridRow.render_selected_columns;
     GridRow.render_selected_columns = function (...args) {
       const out = renderColumns.apply(this, args);
@@ -423,6 +435,15 @@ function rowOverlay() {
     document.body.appendChild(overlay);
   }
   return overlay;
+}
+
+// Every table's open state from the page itself (a table whose open row was deleted keeps
+// no open row), then the overlay.
+function syncOpenRows() {
+  document.querySelectorAll(".form-grid-container.ms-row-open").forEach((container) => {
+    setClass(container, "ms-row-open", !!container.querySelector(".grid-row.grid-row-open"));
+  });
+  syncRowOverlay();
 }
 
 function syncRowOverlay() {
