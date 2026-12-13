@@ -215,8 +215,13 @@ import { applySidebarLanguageToggle } from "./language_toggle";
     }[character]));
   }
 
+  // The panel closes first: the route-change listener closes it too, but not when the
+  // document is the one already open behind it (no route change), and a slow form load
+  // left the sheet in place long enough to look like a dead link.
   function openWorkCenterDocument(doctype, name) {
-    if (doctype && name) window.frappe?.set_route?.("Form", doctype, name);
+    if (!doctype || !name) return;
+    closeMobilePanels();
+    window.frappe?.set_route?.("Form", doctype, name);
   }
 
   // Desk URL for a Route History entry ("List/Sales Invoice/List", "Workspaces/Selling"...),

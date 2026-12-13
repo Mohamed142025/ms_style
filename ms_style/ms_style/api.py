@@ -103,6 +103,14 @@ def _get_unsaved_routes(user, pending_routes=None):
     return routes
 
 
+def _can_open(doctype, name, user):
+    """Whether the work center may offer this document: it still exists and the user can
+    read it (a task or approval on a deleted or forbidden document would open an error)."""
+    if not (doctype and name) or not frappe.db.exists(doctype, name):
+        return False
+    return frappe.has_permission(doctype, "read", doc=name, user=user)
+
+
 def _user_doctypes():
     """The doctypes the session user can read and create, from Frappe's own per-user
     lists (frappe.get_user(): a few queries over DocPerm and DocType). A has_permission
@@ -165,6 +173,7 @@ def _get_my_work_center(user):
         order_by="modified desc",
         limit_page_length=6,
     )
+    approvals = [item for item in approvals if _can_open(item.reference_doctype, item.reference_name, user)]
     for item in approvals:
         actions.append(
             {
@@ -189,15 +198,17 @@ def _get_my_work_center(user):
             # One lookup for both. docstatus is a standard column, so meta.has_field()
             # never reports it; submittable doctypes are the ones that can be cancelled.
             reference_meta = frappe.get_meta(item.reference_type)
-            reference_fields = ["status"] if reference_meta.has_field("status") else []
+            reference_fields = ["name"] + (["status"] if reference_meta.has_field("status") else [])
             if reference_meta.is_submittable:
                 reference_fields.append("docstatus")
-            reference = (
-                frappe.db.get_value(item.reference_type, item.reference_name, reference_fields, as_dict=True)
-                if reference_fields
-                else None
-            ) or {}
+            # One lookup: the document's state, and whether it is still there at all.
+            reference = frappe.db.get_value(item.reference_type, item.reference_name, reference_fields, as_dict=True)
+            if not reference:
+                # Deleted since the task was given: it would open a "not found" page.
+                continue
             if reference.get("status") in {"Closed", "Cancelled", "Completed", "Resolved"} or reference.get("docstatus") == 2:
+                continue
+            if not frappe.has_permission(item.reference_type, "read", doc=item.reference_name, user=user):
                 continue
 
         title = strip_html(item.description or item.reference_name or item.name)
@@ -208,8 +219,9 @@ def _get_my_work_center(user):
                 "subtitle": " · ".join(
                     part for part in (_("Task", context="ms_style"), (_(item.reference_type) if item.reference_type else _("General", context="ms_style")), item.reference_name) if part
                 ),
-                "doctype": item.reference_type,
-                "name": item.reference_name,
+                # A task on no document opens the ToDo itself.
+                "doctype": item.reference_type if item.reference_name else "ToDo",
+                "name": item.reference_name or item.name,
                 "modified": item.modified,
             }
         )
@@ -265,7 +277,7 @@ def _get_my_work_center(user):
         ],
         "counts": {
             "actions": len(actions),
-            "approvals": len(approvals),
+            "approvals": sum(1 for action in actions if action["kind"] == "approval"),
             "tasks": sum(1 for action in actions if action["kind"] == "task"),
             "drafts": sum(1 for action in actions if action["kind"] == "draft"),
         },
