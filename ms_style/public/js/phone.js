@@ -41,3 +41,15 @@ export class PhoneObserver {
     this.observer.disconnect();
   }
 }
+
+// A title field's value as plain text: some hold markup (Notification Log's subject,
+// ToDo's description), shown on a card or a hero as text. Tags go and entities (&amp;,
+// &nbsp;) are decoded; DOMParser runs no scripts. Blank (only markup) gives "".
+export function plainText(value) {
+  if (value == null) return "";
+  const text = String(value);
+  if (!/[<&]/.test(text)) return text.trim();
+  const body = new DOMParser().parseFromString(text, "text/html").body;
+  body.querySelectorAll("script, style").forEach((el) => el.remove());
+  return (body.textContent || "").replace(/\s+/g, " ").trim();
+}

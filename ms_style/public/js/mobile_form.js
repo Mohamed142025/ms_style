@@ -5,7 +5,7 @@
 // it is: the hero's buttons press Frappe's buttons, the sticky bar presses the page's
 // primary action, and the row sheet is Frappe's own row editor restyled.
 import { getDocGlyph } from "./brand_icons";
-import { isPhone, setClass, PhoneObserver } from "./phone";
+import { isPhone, setClass, PhoneObserver, plainText } from "./phone";
 import { decorateFiles, decorateFilesSoon } from "./mobile_files";
 
 function t(message, args) {
@@ -63,7 +63,7 @@ function renderHero(frm) {
   const hero = heroFor(frm);
   if (!hero) return;
   const head = pageHead(frm);
-  const title = (frm.meta.title_field && frm.doc[frm.meta.title_field]) || frm.docname;
+  const title = (frm.meta.title_field && plainText(frm.doc[frm.meta.title_field])) || frm.docname;
   hero.querySelector(".ms-form-hero-title").textContent = frm.is_new() ? __("New {0}", [__(frm.meta.name)]) : title;
   // The pill's text, else its title; Bootstrap's tooltip keeps the previous document's
   // title in data-original-title, so that comes last.
@@ -252,7 +252,7 @@ function renderRow(grid, row) {
   // The row's name: the title link's own name field (item_code -> item_name), else the
   // first text column with a value.
   const nameField = title && [title.replace(/_code$|_id$/, "") + "_name", title + "_name"].find((f) => doc[f]);
-  const titleText = (title && (doc[`${title}_title`] || doc[title])) || "";
+  const titleText = plainText((title && (doc[`${title}_title`] || doc[title])) || "");
   const subText = (nameField && doc[nameField]) || (subtitle && doc[subtitle]) || "";
   const unit = doc.uom || doc.stock_uom || "";
   const qtyRaw = qty ? doc[qty.fieldname] : "";
@@ -267,7 +267,7 @@ function renderRow(grid, row) {
         <span class="ms-grid-card-idx">${doc.idx}</span>
         <div class="ms-grid-card-text">
           <div class="ms-grid-card-title">${frappe.utils.escape_html(String(titleText))}</div>
-          ${subText && String(subText) !== String(titleText) ? `<div class="ms-grid-card-sub">${frappe.utils.escape_html(String(subText).replace(/<[^>]+>/g, ""))}</div>` : ""}
+          ${subText && String(subText) !== String(titleText) ? `<div class="ms-grid-card-sub">${frappe.utils.escape_html(plainText(subText))}</div>` : ""}
         </div>
         ${qtyText ? `<span class="ms-grid-card-chip">${qtyText}</span>` : ""}
         <svg class="icon icon-sm ms-grid-card-chevron" aria-hidden="true"><use href="#icon-chevron-right"></use></svg>

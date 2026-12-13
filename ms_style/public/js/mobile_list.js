@@ -5,6 +5,7 @@ import { openActionSheet } from "./mobile_form";
 // floating "new" button. Frappe's own rows stay in the DOM (hidden) so selection, bulk
 // actions, filters, sorting and paging keep working; the card borrows each row's checkbox.
 import { getDocGlyph } from "./brand_icons";
+import { plainText } from "./phone";
 
 const PHONE = 767;
 
@@ -326,7 +327,7 @@ function initials(text) {
 
 function cardFor(list, config, doc, row) {
   const titleField = list.meta.title_field;
-  const title = (titleField && doc[titleField]) || doc.name;
+  const title = (titleField && plainText(doc[titleField])) || doc.name;
   const indicator = list.get_indicator_html ? list.get_indicator_html(doc) : "";
   const startDate = config.start ? toDate(doc[config.start]) : null;
   const dueDate = config.due ? toDate(doc[config.due]) : null;
