@@ -11,7 +11,9 @@ function t(message, args) {
   return typeof window.__ === "function" ? window.__(message, args, "ms_style") : message;
 }
 
-const IMAGE = /\.(png|jpe?g|gif|webp|svg|bmp|avif)$/i;
+// JPEG also comes as .jfif / .pjpeg / .pjp (Windows and WhatsApp saves). Served as
+// application/octet-stream by nginx, they still show in an <img> (Chrome and Safari).
+const IMAGE = /\.(png|jpe?g|jfif|pjpe?g|pjp|gif|webp|svg|bmp|avif)$/i;
 const VIDEO = /\.(mp4|webm|mov|m4v)$/i;
 const KINDS = [
   [/\.pdf$/i, "pdf"],
