@@ -13,7 +13,8 @@
   --ms-sb-shadow: 6px 0 24px rgba(var(--ms-roots-rgb), .05);
   --ms-sb-text: #3B4D46;
   --ms-sb-strong: var(--ms-roots);
-  --ms-sb-muted: #7A8A83;
+  // Text contrast 4.5:1 or more on the bar (WCAG AA): #7A8A83 read 3.5:1.
+  --ms-sb-muted: #5F6F68;
   --ms-sb-icon: #4F635B;
   --ms-sb-accent: var(--ms-emerald);
   --ms-sb-hover: rgba(var(--ms-roots-rgb), .05);
@@ -29,7 +30,7 @@
   --ms-sb-seg-edge: rgba(var(--ms-roots-rgb), .08);
   --ms-sb-seg-thumb: #FFFFFF;
   --ms-sb-seg-thumb-shadow: 0 1px 2px rgba(var(--ms-roots-rgb), .12), 0 3px 10px rgba(var(--ms-roots-rgb), .08);
-  --ms-sb-seg-text: #8A9993;
+  --ms-sb-seg-text: #5F6F68;
   --ms-sb-seg-on: var(--ms-emerald);
   --ms-sb-scroll: rgba(var(--ms-roots-rgb), .18);
 }
@@ -44,7 +45,8 @@
   --ms-sb-shadow: 8px 0 30px rgba(0, 0, 0, .28);
   --ms-sb-text: rgba(var(--ms-sand-rgb), .8);
   --ms-sb-strong: #FFFFFF;
-  --ms-sb-muted: rgba(var(--ms-sand-rgb), .5);
+  // 4.2:1 at the bar's top at .5; .62 reads 5.6:1 or more.
+  --ms-sb-muted: rgba(var(--ms-sand-rgb), .62);
   --ms-sb-icon: rgba(var(--ms-sand-rgb), .74);
   --ms-sb-accent: var(--ms-mint);
   --ms-sb-hover: rgba(var(--ms-sand-rgb), .06);
@@ -247,7 +249,7 @@
   border-radius: 6px;
   background: var(--ms-sb-kbd);
   color: var(--ms-sb-muted);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   line-height: 1.2;
 }
