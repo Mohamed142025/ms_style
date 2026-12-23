@@ -77,6 +77,8 @@ doc_events = {
 # include js in doctype views
 # doctype_js = {"doctype" : "public/js/doctype.js"}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
+# Email Account: Frappe's "Inbox" indicator filter lacks its commas (Invalid filter: default_incoming=No)
+doctype_list_js = {"Email Account": "public/js/list/email_account_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
 
