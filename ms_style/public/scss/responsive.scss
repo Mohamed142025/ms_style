@@ -354,3 +354,25 @@
   .page-form .standard-filter-section { flex: 1 1 100%; }
   .page-form .standard-filter-section .form-group { flex: 1 1 150px; max-width: none; }
 }
+
+// Phones: a tap area of 44px or more (Apple's guide) around the smaller buttons, drawn by
+// an invisible layer, so nothing changes in how they look: the heroes' buttons (35-40px),
+// a connection's + (32px), and the list's page sizes (34px tall; taller only, as they touch
+// side by side). The layer is placed from inside the border, hence a little more than half
+// the missing size.
+@media (max-width: 767px) {
+  .ms-hero-btn,
+  .ms-link-new,
+  .frappe-list .list-paging-area .btn-group .btn { position: relative; }
+
+  .ms-hero-btn::after,
+  .ms-link-new::after,
+  .frappe-list .list-paging-area .btn-group .btn::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+  }
+
+  .ms-link-new::after { inset: -8px; }
+  .frappe-list .list-paging-area .btn-group .btn::after { inset: -6px 0; }
+}

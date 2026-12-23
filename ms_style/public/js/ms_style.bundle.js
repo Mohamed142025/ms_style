@@ -632,6 +632,37 @@ import { applySidebarLanguageToggle } from "./language_toggle";
     return { ...options, colors: colors.map((color, index) => (isSet(color) ? color : palette[index % palette.length])) };
   }
 
+  // The charts drawn here, with the colours their callers gave (the rest are the palette's):
+  // switching the theme recolours the palette's ones and redraws the chart, which otherwise
+  // kept the old theme's colours until a reload (Roots green series all but vanished on the
+  // dark theme).
+  const brandCharts = new Set();
+
+  function recolorBrandCharts() {
+    for (const entry of brandCharts) {
+      const { chart, own } = entry;
+      if (!chart?.parent?.isConnected) {
+        brandCharts.delete(entry);
+        continue;
+      }
+      const fresh = withBrandChartColors({ type: chart.type, colors: own }, false)?.colors;
+      if (!fresh?.length) continue;
+      const colors = [...fresh, ...(chart.colors || []).slice(fresh.length)];
+      if (colors.join() === (chart.colors || []).join()) continue;
+      try {
+        chart.colors = colors;
+        chart.draw();
+      } catch (error) {
+        brandCharts.delete(entry);
+      }
+    }
+  }
+
+  let recolorFrame = 0;
+  new MutationObserver(() => {
+    if (!recolorFrame) recolorFrame = window.requestAnimationFrame(() => { recolorFrame = 0; recolorBrandCharts(); });
+  }).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+
   function applyBrandCharts() {
     const frappe = window.frappe;
     const Chart = frappe?.Chart;
@@ -639,7 +670,11 @@ import { applySidebarLanguageToggle } from "./language_toggle";
     // frappe-charts' constructor returns the chart for the given type, so a plain
     // function works with `new` and callers get the same object as before.
     const BrandChart = function (parent, options) {
-      return new Chart(parent, withBrandChartColors(options, false));
+      const chart = new Chart(parent, withBrandChartColors(options, false));
+      if (chart && options?.type !== "heatmap") {
+        brandCharts.add({ chart, own: options && "msOwnColors" in options ? options.msOwnColors : options?.colors });
+      }
+      return chart;
     };
     Object.setPrototypeOf(BrandChart, Chart);
     BrandChart.prototype = Chart.prototype;
@@ -650,7 +685,8 @@ import { applySidebarLanguageToggle } from "./language_toggle";
     if (makeChart) {
       // make_chart pre-fills ["light-blue"] before merging the caller's options.
       frappe.utils.make_chart = function (wrapper, customOptions = {}) {
-        return makeChart.call(this, wrapper, withBrandChartColors({ type: "bar", ...customOptions }, true));
+        // The caller's own colours travel with the options, for a later theme switch.
+        return makeChart.call(this, wrapper, withBrandChartColors({ type: "bar", ...customOptions, msOwnColors: customOptions.colors }, true));
       };
     }
   }
